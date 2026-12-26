@@ -10,6 +10,8 @@ const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 
 const app = express();
+if (process.env.NODE_ENV === "production" && !process.env.SESSION_SECRET) throw new Error("SESSION_SECRET must be set in production.");
+if (process.env.NODE_ENV === "production") app.set("trust proxy", 1);
 const PORT = process.env.PORT || 3000;
 const dataDir = process.env.SESSION_DIR || path.join(__dirname, "data");
 fs.mkdirSync(dataDir, { recursive: true });
