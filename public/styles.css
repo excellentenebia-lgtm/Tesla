@@ -114,3 +114,55 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Investment dashboard — transparent illustrative demo UI */
+.investment{background:#0b0d10}
+.invest-disclaimer{display:flex;align-items:center;gap:16px;padding:16px 18px;border:1px solid #e8212745;background:#1b1114;margin:-12px 0 24px}
+.invest-disclaimer p{margin:0;color:#c4aeb0;font-size:10px;line-height:1.7}
+.invest-top-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.invest-stat{position:relative;overflow:hidden;min-height:140px;padding:22px;background:linear-gradient(145deg,#171a20,#101216);border:1px solid #ffffff16;display:flex;flex-direction:column;gap:10px}
+.stat-label{font-size:8px;letter-spacing:.17em;color:#92959e}
+.invest-stat>strong{font:600 clamp(25px,3vw,36px) var(--display);letter-spacing:-.05em}
+.invest-stat>strong b{font:600 12px var(--font);color:#ff656b;letter-spacing:0}
+.invest-stat small{font-size:9px;color:#898d96}
+.stat-spark{position:absolute;right:18px;top:16px;color:#e82127;font-size:20px;font-style:normal}
+.pulse-dot,.terminal-head i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#f0444a;box-shadow:0 0 14px #e82127;vertical-align:middle;animation:pulseGlow 1.5s infinite}
+.activity-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.activity-terminal{min-height:116px;padding:18px 20px;background:#101317;border:1px solid #ffffff17;position:relative;overflow:hidden}
+.terminal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#f16b70;font-size:8px;letter-spacing:.16em}
+.terminal-head i{width:6px;height:6px;margin-right:8px}
+.terminal-head small{color:#777d87;font-size:7px}
+.terminal-line{display:flex;align-items:flex-start;gap:9px;margin-top:22px;min-height:30px;font:500 12px/1.6 'Space Grotesk',monospace;color:#f2f2f2}
+.terminal-prompt{color:#e82127}.typewriter{overflow-wrap:anywhere}.type-cursor{color:#e82127;animation:cursorBlink .8s steps(2,start) infinite}
+.invest-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.85fr);gap:14px}
+.market-panel,.leaderboard-panel{background:#111419;border:1px solid #ffffff16;padding:25px;min-width:0}
+.market-panel-head,.leader-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.market-panel-head h3,.leader-head h3{font:500 23px var(--display);margin:8px 0 0}
+.market-change{font:600 12px var(--display);color:#ff6b70;text-align:right}
+.market-change small{display:block;font:7px var(--font);letter-spacing:.15em;color:#777d87;margin-top:5px}
+.chart-meta{display:flex;align-items:baseline;gap:12px;margin-top:25px}
+.chart-meta strong{font:600 32px var(--display);letter-spacing:-.05em}
+.chart-meta span{font-size:7px;letter-spacing:.16em;color:#858a94}
+.chart-wrap{margin-top:14px;width:100%;overflow:hidden}
+.market-chart{display:block;width:100%;height:auto;overflow:visible}
+.chart-grid path{stroke:#ffffff12;stroke-width:1;stroke-dasharray:3 6;fill:none}
+.chart-area{fill:url(#chartFill)}
+.chart-line{fill:none;stroke:#f0444a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0;filter:drop-shadow(0 0 7px #e8212780);animation:drawChart 2.8s ease-out both}
+.chart-end{fill:#fff;stroke:#e82127;stroke-width:4;filter:drop-shadow(0 0 7px #e82127)}
+.chart-axis{display:flex;justify-content:space-between;color:#747984;font-size:7px;letter-spacing:.1em;margin-top:5px}
+.leader-list{list-style:none;padding:0;margin:20px 0 0}
+.leader-list li{display:grid;grid-template-columns:22px 34px minmax(0,1fr) auto;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #ffffff12}
+.rank{font:600 10px var(--display);color:#e82127}
+.leader-avatar{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#555b65,#22262e);font:600 12px var(--display)}
+.leader-name{display:grid;gap:4px;min-width:0}
+.leader-name b{font-size:10px;overflow:hidden;text-overflow:ellipsis}
+.leader-name small{font-size:8px;color:#777d87}
+.leader-list li>strong{font:600 11px var(--display);white-space:nowrap}
+.invest-bottom-note{display:flex;justify-content:space-between;gap:12px;margin-top:22px;color:#777d87;font-size:7px;letter-spacing:.13em}
+@keyframes pulseGlow{50%{opacity:.35;box-shadow:0 0 3px #e82127}}
+@keyframes cursorBlink{to{visibility:hidden}}
+@keyframes drawChart{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media(max-width:960px){.invest-layout{grid-template-columns:1fr}.leaderboard-panel{min-width:0}}
+@media(max-width:680px){.invest-top-grid{grid-template-columns:1fr}.invest-stat{min-height:112px}.activity-grid{grid-template-columns:1fr}.activity-terminal{min-height:105px}.invest-disclaimer{align-items:flex-start;flex-direction:column;gap:8px}.market-panel,.leaderboard-panel{padding:19px}.market-panel-head h3,.leader-head h3{font-size:20px}.chart-meta strong{font-size:27px}.invest-bottom-note{flex-direction:column;gap:8px}}
+@media(prefers-reduced-motion:reduce){.chart-line{animation:none}.pulse-dot,.terminal-head i,.type-cursor{animation:none}}
