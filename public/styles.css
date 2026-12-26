@@ -116,7 +116,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 }
 
 
-/* Investment dashboard — transparent illustrative demo UI */
+
 .investment{background:#0b0d10}
 .invest-disclaimer{display:flex;align-items:center;gap:16px;padding:16px 18px;border:1px solid #e8212745;background:#1b1114;margin:-12px 0 24px}
 .invest-disclaimer p{margin:0;color:#c4aeb0;font-size:10px;line-height:1.7}
