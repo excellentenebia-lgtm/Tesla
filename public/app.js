@@ -7,8 +7,9 @@ function closeModals(){$$(".modal-backdrop").forEach(m=>{m.classList.remove("ope
 function setUser(user){signedInUser=user;$("#accountBtn").textContent=user?user.name.split(" ")[0]:"Sign in"}
 function setAuthMode(mode){authMode=mode;const signup=mode==="signup";$("#authTitle").textContent=signup?"Create your account.":"Welcome back.";$("#nameField").classList.toggle("hidden",!signup);$("#nameField input").required=signup;$$("[data-mode]").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));$("#authSubmit").textContent=signup?"Create account ↗":"Sign in ↗";$("#authStatus").textContent=""}
 $("#accountBtn").addEventListener("click",()=>{if(signedInUser){if(confirm("Sign out of your account?"))request("/api/auth/logout",{method:"POST"}).then(()=>{setUser(null);toast("You have signed out.")}).catch(e=>toast(e.message))}else{setAuthMode("login");showModal("#authModal")}});
-$("#menuToggle").addEventListener("click",()=>$("#nav").classList.toggle("open"));
-$("#nav").querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>$("#nav").classList.remove("open")));
+$("#menuToggle").addEventListener("click",()=>{const isOpen=$("#nav").classList.toggle("open");$("#menuToggle").setAttribute("aria-expanded",String(isOpen));});
+$("#nav").querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{$("#nav").classList.remove("open");$("#menuToggle").setAttribute("aria-expanded","false");}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeModals();$("#nav").classList.remove("open");$("#menuToggle").setAttribute("aria-expanded","false");}});
 $$("[data-close]").forEach(b=>b.addEventListener("click",closeModals));
 $$(".modal-backdrop").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)closeModals()}));
 $$("[data-mode]").forEach(b=>b.addEventListener("click",()=>setAuthMode(b.dataset.mode)));
