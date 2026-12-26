@@ -5,7 +5,7 @@ A responsive electric-mobility showcase inspired by Tesla's product presentation
 ## Included
 
 - Product showcase with vehicle feature panels.
-- Charging directory concept. The listed Nigerian locations are sample entries, not verified Tesla charging stations or live availability.
+- Charging directory concept. The featured USA city cards are discovery shortcuts, not verified individual station listings or live availability. Use Tesla's official charging map for current locations and status.
 - Monthly ride subscription request flow with three quote-based plans.
 - Contact form addressed to **teslacompany@gmail.com**. Messages are stored in SQLite; configure an email provider separately for automatic email delivery.
 - Sign up, sign in and sign out.
