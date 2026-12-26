@@ -42,3 +42,25 @@ $("#contactForm").addEventListener("submit",async e=>{e.preventDefault();const f
   setTimeout(tick,index*700);
  });
 })();
+
+
+// Savings-goal calculator: straight-line savings only, with no assumed return.
+(()=>{
+ const form=document.getElementById("goalForm");
+ const output=document.getElementById("goalResult");
+ if(!form||!output)return;
+ const money=value=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2}).format(value);
+ const calculate=()=>{
+  const target=Number(document.getElementById("goalTarget").value);
+  const saved=Number(document.getElementById("goalSaved").value);
+  const months=Number(document.getElementById("goalMonths").value);
+  if(!Number.isFinite(target)||!Number.isFinite(saved)||!Number.isInteger(months)||target<=0||saved<0||months<1||target>100000000||saved>100000000){
+   output.innerHTML="<span>CHECK YOUR INPUTS</span><strong>—</strong><small>Enter valid positive amounts and a whole number of months.</small>";return;
+  }
+  const monthly=Math.max(0,target-saved)/months;
+  output.innerHTML="<span>YOUR MONTHLY SAVINGS TARGET</span><strong>"+money(monthly)+"</strong><small>"+(saved>=target?"Your entered savings already meet the target.":"Based on the remaining goal over "+months+" months · no interest or investment return assumed.")+"</small>";
+ };
+ form.addEventListener("submit",event=>{event.preventDefault();calculate()});
+ ["goalTarget","goalSaved","goalMonths"].forEach(id=>document.getElementById(id).addEventListener("input",calculate));
+ calculate();
+})();
