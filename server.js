@@ -1,7 +1,7 @@
 require("dotenv").config();
 const express = require("express");
 const path = require("path");
-const crypto = require("crypto");
+const fs = require("fs");
 const bcrypt = require("bcryptjs");
 const session = require("express-session");
 const SQLiteStore = require("connect-sqlite3")(session);
@@ -11,7 +11,9 @@ const rateLimit = require("express-rate-limit");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const db = new Database(process.env.DB_PATH || path.join(__dirname, "data", "tesla.db"));
+const dataDir = process.env.SESSION_DIR || path.join(__dirname, "data");
+fs.mkdirSync(dataDir, { recursive: true });
+const db = new Database(process.env.DB_PATH || path.join(dataDir, "tesla.db"));
 db.pragma("journal_mode = WAL");
 db.exec(`
 CREATE TABLE IF NOT EXISTS users (
