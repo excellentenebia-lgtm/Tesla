@@ -20,3 +20,7 @@ services:
         value: /var/data/tesla.db
       - key: SESSION_DIR
         value: /var/data
+      - key: ADMIN_USERNAME
+        value: Exskcom
+      - key: ADMIN_PASSWORD
+        sync: false
