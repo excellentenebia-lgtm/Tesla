@@ -73,3 +73,12 @@ Set these environment variables in your Node hosting provider:
 The admin login is available from the sign-in modal using **Administrator sign in**. The admin dashboard is protected by a server-side session. This repository does not contain the admin password.
 
 Before any real-world launch, replace the demo brand/content with authorized Tesla assets and approved business processes, configure transactional email, production database backups, verified vehicle data, live charging feeds, payments and legal/privacy requirements. This independent concept is not affiliated with Tesla, Inc.
+
+
+### Investor interest requests and admin email alerts
+
+- Visitors can submit an investor-interest request from the Investor Relations section. Requests are saved in SQLite and appear in the protected admin dashboard, where their status can be updated.
+- This is an expression-of-interest contact form only. It does not issue or sell securities, take payments, promise returns or represent an official Tesla investment offer. The site operator must have the legal authority and approved disclosures for any real investment activity.
+- Ride subscriptions, vehicle enquiries, test drives, service requests, contact messages and investor-interest requests are stored in the database. Admin email alerts are sent when SMTP is configured.
+- Configure `ADMIN_CONTACT_EMAIL=teslacompany@gmail.com`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` and `MAIL_FROM` in the hosting provider. Keep SMTP credentials private and never commit them to GitHub.
+- If SMTP is not configured or delivery fails, the request remains saved and the website tells the visitor that the email alert could not be confirmed.
