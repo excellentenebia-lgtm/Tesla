@@ -22,28 +22,7 @@ $("#contactForm").addEventListener("submit",async e=>{e.preventDefault();const f
 (async()=>{try{const data=await request("/api/me");setUser(data.user);if(data.user?.role==="admin")loadAdminDashboard()}catch{}})();
 
 
-// Investment dashboard demo animations. All names and transactions are fictional.
-(()=>{
- const feeds=[
-  {id:"withdrawTypeOne",items:["@nova_drive withdrew $25,719 from savings","@alex_r withdrew $8,420 from demo wallet","@mila.works withdrew $12,600 from sample balance","@jordan_k withdrew $4,950 from demo wallet"]},
-  {id:"withdrawTypeTwo",items:["@skylarx withdrew $3,280 from savings","@noah.v withdrew $19,450 from demo wallet","@aria_motion withdrew $6,715 from sample balance","@kai.electric withdrew $2,900 from demo wallet"]}
- ];
- const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
- feeds.forEach((feed,index)=>{
-  const node=document.getElementById(feed.id);if(!node)return;
-  if(reduced){node.textContent=feed.items[0]+" · DEMO";return;}
-  let item=0,pos=0,deleting=false;
-  const tick=()=>{
-   const value=feed.items[item]+" · DEMO";
-   node.textContent=value.slice(0,pos);
-   if(!deleting&&pos<value.length){pos++;setTimeout(tick,42+Math.random()*34);return;}
-   if(!deleting){deleting=true;setTimeout(tick,2200);return;}
-   if(pos>0){pos--;setTimeout(tick,18);return;}
-   deleting=false;item=(item+1)%feed.items.length;setTimeout(tick,450+index*180);
-  };
-  setTimeout(tick,index*700);
- });
-})();
+
 
 
 // Savings-goal calculator: straight-line savings only, with no assumed return.
