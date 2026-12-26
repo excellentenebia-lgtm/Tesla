@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-<header class="topbar"><a class="wordmark" href="#home">TESLA<span>®</span></a><nav id="nav" aria-label="Main navigation"><a href="#vehicles">Vehicles</a><a href="#charging">Charging</a><a href="#subscription">Subscriptions</a><a href="#contact">Contact</a></nav><div class="nav-actions"><button class="ghost small" id="accountBtn">Sign in</button><button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false">☰</button></div></header>
+<header class="topbar"><a class="wordmark" href="#home">TESLA<span>®</span></a><nav id="nav" aria-label="Main navigation"><a href="#vehicles">Vehicles</a><a href="#charging">Charging</a><a href="#subscription">Subscriptions</a><a href="#invest">Investment demo</a><a href="#contact">Contact</a></nav><div class="nav-actions"><button class="ghost small" id="accountBtn">Sign in</button><button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false">☰</button></div></header>
 <main>
 <section class="hero" id="home"><div class="hero-image"></div><div class="hero-shade"></div><div class="hero-copy"><p class="eyebrow"><i></i> THE FUTURE IS ELECTRIC</p><h1>DRIVE<br><span>BEYOND.</span></h1><p class="hero-sub">Performance meets purpose. Experience a new standard of electric mobility.</p><div class="actions"><a class="btn red" href="#vehicles">Explore vehicles <b>↗</b></a><a class="btn outline" href="#subscription">Ride monthly</a></div></div><div class="hero-foot"><span>01 / 04 — ELECTRIC PERFORMANCE</span><span>SCROLL TO EXPLORE ↓</span></div><div class="hero-index">T / 01</div></section>
 <section class="intro section"><div><p class="eyebrow red-text">ENGINEERED FOR WHAT'S NEXT</p><h2>Less ordinary.<br><em>More electric.</em></h2></div><p class="intro-text">Discover a lineup built around precision, instant response and thoughtful technology. Your next journey starts here.</p></section>
@@ -26,6 +26,47 @@
 <article class="plan featured"><span class="plan-no">02 / PERFORMANCE</span><span class="popular">MOST POPULAR</span><h3>Performance</h3><p>More power for every plan.</p><div class="plan-price">Request a quote <small>/ month</small></div><ul><li>Priority vehicle selection</li><li>Flexible monthly request</li><li>Premium support</li></ul><button class="btn red full choose-plan" data-plan="Performance">Choose Performance ↗</button></article>
 <article class="plan"><span class="plan-no">03 / SIGNATURE</span><h3>Signature</h3><p>A considered premium experience.</p><div class="plan-price">Request a quote <small>/ month</small></div><ul><li>Premium model preference</li><li>Personalized onboarding</li><li>Priority assistance</li></ul><button class="btn outline full choose-plan" data-plan="Signature">Choose Signature ↗</button></article>
 </div><p class="fineprint">Subscription pricing, vehicle availability, insurance, mileage limits, deposits and service terms are confirmed individually. No payment is collected on this demo site.</p></section>
+<section class="investment section" id="invest">
+ <div class="section-head"><div><p class="eyebrow red-text">MARKET PULSE / 04</p><h2>Numbers in motion.</h2></div><span class="muted">INTERACTIVE DEMO DASHBOARD</span></div>
+ <div class="invest-disclaimer"><span class="demo-pill">SIMULATED DATA</span><p>This is a visual demo only — not a Tesla investment product, brokerage service, live market feed or record of real withdrawals. Figures, activity and leaderboard entries below are fictional examples.</p></div>
+ <div class="invest-top-grid">
+  <article class="invest-stat"><span class="stat-label">COMMUNITY SIZE · DEMO</span><strong>36.0M</strong><small>Illustrative active-user counter</small><i class="stat-spark">↗</i></article>
+  <article class="invest-stat"><span class="stat-label">SAMPLE MARKET INDEX</span><strong>1,284.76 <b>+4.82%</b></strong><small>Fictional index movement · sample period</small><i class="stat-spark">↗</i></article>
+  <article class="invest-stat"><span class="stat-label">DEMO ACTIVITY</span><strong>LIVE <b class="pulse-dot"></b></strong><small>Animated interface · no transactions</small><i class="stat-spark">✳</i></article>
+ </div>
+ <div class="activity-grid">
+  <div class="activity-terminal"><div class="terminal-head"><span><i></i> WITHDRAWAL FEED 01</span><small>SIMULATED</small></div><div class="terminal-line"><span class="terminal-prompt">›</span><span class="typewriter" id="withdrawTypeOne" aria-live="polite"></span><span class="type-cursor">▋</span></div></div>
+  <div class="activity-terminal"><div class="terminal-head"><span><i></i> WITHDRAWAL FEED 02</span><small>SIMULATED</small></div><div class="terminal-line"><span class="terminal-prompt">›</span><span class="typewriter" id="withdrawTypeTwo" aria-live="polite"></span><span class="type-cursor">▋</span></div></div>
+ </div>
+ <div class="invest-layout">
+  <article class="market-panel">
+   <div class="market-panel-head"><div><p class="eyebrow red-text">MARKET OVERVIEW</p><h3>Illustrative market index</h3></div><span class="market-change">↗ 4.82% <small>DEMO</small></span></div>
+   <div class="chart-meta"><strong>1,284.76</strong><span>SIMULATED INDEX VALUE</span></div>
+   <div class="chart-wrap">
+    <svg class="market-chart" viewBox="0 0 760 250" role="img" aria-label="Illustrative rising sample index chart, not real market data">
+     <defs><linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#e82127" stop-opacity=".34"/><stop offset="100%" stop-color="#e82127" stop-opacity="0"/></linearGradient></defs>
+     <g class="chart-grid"><path d="M0 35H760M0 85H760M0 135H760M0 185H760M0 235H760"/></g>
+     <path class="chart-area" d="M0 208 L55 196 L105 202 L160 169 L215 177 L270 146 L325 155 L380 121 L435 130 L490 92 L545 105 L600 67 L655 77 L710 38 L760 22 L760 250 L0 250Z"/>
+     <path class="chart-line" pathLength="1" d="M0 208 L55 196 L105 202 L160 169 L215 177 L270 146 L325 155 L380 121 L435 130 L490 92 L545 105 L600 67 L655 77 L710 38 L760 22"/>
+     <circle class="chart-end" cx="760" cy="22" r="5"/>
+    </svg>
+   </div>
+   <div class="chart-axis"><span>DAY 01</span><span>DAY 05</span><span>DAY 10</span><span>DAY 15</span><span>DAY 20</span></div>
+   <p class="fineprint">The upward line is intentionally illustrative and does not represent Tesla shares, a forecast, guaranteed returns or actual daily market prices.</p>
+  </article>
+  <article class="leaderboard-panel"><div class="leader-head"><div><p class="eyebrow red-text">COMMUNITY / RANKINGS</p><h3>Top contributors</h3></div><span class="demo-pill">DEMO LIST</span></div>
+   <ol class="leader-list">
+    <li><span class="rank">01</span><span class="leader-avatar">A</span><span class="leader-name"><b>@alex_r</b><small>Community member</small></span><strong>$82,450</strong></li>
+    <li><span class="rank">02</span><span class="leader-avatar">M</span><span class="leader-name"><b>@mila.works</b><small>Community member</small></span><strong>$67,210</strong></li>
+    <li><span class="rank">03</span><span class="leader-avatar">J</span><span class="leader-name"><b>@jordan_k</b><small>Community member</small></span><strong>$54,890</strong></li>
+    <li><span class="rank">04</span><span class="leader-avatar">S</span><span class="leader-name"><b>@skylarx</b><small>Community member</small></span><strong>$41,375</strong></li>
+    <li><span class="rank">05</span><span class="leader-avatar">N</span><span class="leader-name"><b>@noah.v</b><small>Community member</small></span><strong>$29,640</strong></li>
+   </ol>
+   <p class="fineprint">Names and dollar amounts are fictional interface examples, not investor balances, profits or verified rankings.</p>
+  </article>
+ </div>
+ <div class="invest-bottom-note"><span>01 / SIMULATED MARKET DATA</span><span>02 / FICTIONAL ACTIVITY FEED</span><span>03 / NO REAL FUNDS OR PAYOUTS</span></div>
+</section>
 <section class="contact section" id="contact"><div class="contact-left"><p class="eyebrow">LET'S TALK / 04</p><h2>Make your<br><em>next move.</em></h2><p>Questions about vehicles, charging or monthly rides? Send our team a message.</p><a class="contact-email" href="mailto:teslacompany@gmail.com">teslacompany@gmail.com ↗</a><div class="contact-mark">T.</div></div><form id="contactForm" class="contact-form"><label>Your name<input name="name" required minlength="2" placeholder="Full name"></label><label>Email address<input name="email" type="email" required placeholder="you@example.com"></label><label>Subject<input name="subject" required minlength="3" placeholder="How can we help?"></label><label>Message<textarea name="message" required minlength="10" rows="4" placeholder="Tell us a little more..."></textarea></label><button class="btn red" type="submit">Send message <b>↗</b></button><p class="form-status" id="contactStatus" role="status"></p></form></section>
 </main><footer><a class="wordmark" href="#home">TESLA<span>®</span></a><span>ACCELERATING THE FUTURE.</span><span>© 2026 TESLA EXPERIENCE — INDEPENDENT DEMO CONCEPT</span><a href="mailto:teslacompany@gmail.com">CONTACT ↗</a></footer>
 <div class="modal-backdrop" id="authModal" aria-hidden="true"><section class="modal"><button class="modal-close" data-close aria-label="Close">×</button><p class="eyebrow red-text">YOUR ACCOUNT</p><h2 id="authTitle">Welcome back.</h2><div class="auth-tabs"><button class="active" data-mode="login">Sign in</button><button data-mode="signup">Create account</button></div><form id="authForm"><label id="nameField" class="hidden">Full name<input name="name" minlength="2" placeholder="Your name"></label><label>Email address<input name="email" type="email" required placeholder="you@example.com"></label><label>Password<input name="password" type="password" required minlength="10" placeholder="At least 10 characters"></label><button class="btn red full" type="submit" id="authSubmit">Sign in ↗</button><p class="form-status" id="authStatus" role="status"></p></form><p class="fineprint">Your account details are stored securely by this website's Node.js backend.</p></section></div>
