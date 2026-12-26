@@ -50,3 +50,26 @@ Use HTTPS in production. Configure database backups. For multi-instance deployme
 - Charging point cards are clearly marked as sample directory entries. Replace them with verified locations and live status before presenting them as operational stations.
 - Contact form submissions are saved in the database. The displayed contact email is `teslacompany@gmail.com`; automatic outbound email needs a configured mail service.
 - This is an independent demo concept and is not affiliated with or endorsed by Tesla, Inc.
+
+
+## Added platform features
+
+- Interactive vehicle build configurator with finish, wheel and interior selections (visual concept; no live manufacturer configuration/pricing feed).
+- Vehicle comparison, order enquiry, test-drive request and service request forms.
+- Customer dashboard with order/request status, saved vehicles, referral code and notification centre.
+- Finance payment estimator and trade-in planning estimate. Both are illustrative tools, not lending or valuation offers.
+- Admin dashboard for customer enquiries and request status management.
+- Admin sign-in uses server-side environment variables: `ADMIN_USERNAME` and `ADMIN_PASSWORD`. Never commit the real password to GitHub.
+- Light/dark appearance toggle and a starter English/French/Spanish interface selector.
+- Official Tesla Investor Relations and support links; no fictional share prices, user counts or withdrawal feeds.
+
+### Admin deployment setup
+
+Set these environment variables in your Node hosting provider:
+- `ADMIN_USERNAME=Exskcom`
+- `ADMIN_PASSWORD` = the admin password supplied by the site owner (enter it privately in the host dashboard; do not put it in GitHub).
+- Keep `SESSION_SECRET` unique and private.
+
+The admin login is available from the sign-in modal using **Administrator sign in**. The admin dashboard is protected by a server-side session. This repository does not contain the admin password.
+
+Before any real-world launch, replace the demo brand/content with authorized Tesla assets and approved business processes, configure transactional email, production database backups, verified vehicle data, live charging feeds, payments and legal/privacy requirements. This independent concept is not affiliated with Tesla, Inc.
