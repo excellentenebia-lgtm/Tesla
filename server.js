@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS users (
  id INTEGER PRIMARY KEY AUTOINCREMENT,
  name TEXT NOT NULL,
  email TEXT NOT NULL UNIQUE,
+ phone TEXT NOT NULL DEFAULT '',
  password_hash TEXT NOT NULL,
  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -71,7 +72,13 @@ CREATE TABLE IF NOT EXISTS notifications (
  body TEXT NOT NULL, is_read INTEGER NOT NULL DEFAULT 0,
  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(user_id) REFERENCES users(id)
 );
+CREATE TABLE IF NOT EXISTS site_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL);
 `);
+const userColumns=db.prepare("PRAGMA table_info(users)").all().map(column=>column.name);
+if(!userColumns.includes("phone"))db.exec("ALTER TABLE users ADD COLUMN phone TEXT NOT NULL DEFAULT ''");
+const initialContactEmail=process.env.ADMIN_CONTACT_EMAIL||"teslacompany@gmail.com";
+db.prepare("INSERT OR IGNORE INTO site_settings(setting_key,setting_value) VALUES('admin_contact_email',?)").run(initialContactEmail);
+function getAdminContactEmail(){return db.prepare("SELECT setting_value FROM site_settings WHERE setting_key='admin_contact_email'").get()?.setting_value||initialContactEmail;}
 app.disable("x-powered-by");
 app.use(helmet({contentSecurityPolicy:false}));
 app.use(express.json({limit:"20kb"}));
@@ -86,11 +93,11 @@ const authLimiter=rateLimit({windowMs:15*60*1000,limit:12,standardHeaders:true,l
 const contactLimiter=rateLimit({windowMs:60*60*1000,limit:8,standardHeaders:true,legacyHeaders:false});
 const investorLimiter=rateLimit({windowMs:60*60*1000,limit:5,standardHeaders:true,legacyHeaders:false});
 const mailTransporter=process.env.SMTP_HOST&&process.env.SMTP_USER&&process.env.SMTP_PASS?nodemailer.createTransport({host:process.env.SMTP_HOST,port:Number(process.env.SMTP_PORT||587),secure:String(process.env.SMTP_SECURE||"false")==="true",auth:{user:process.env.SMTP_USER,pass:process.env.SMTP_PASS}}):null;
-async function notifyAdmin(subject,text){if(!mailTransporter)return false;try{await mailTransporter.sendMail({from:process.env.MAIL_FROM||process.env.SMTP_USER,to:process.env.ADMIN_CONTACT_EMAIL||"teslacompany@gmail.com",subject,text});return true;}catch(error){console.error("Admin email notification failed:",error.message);return false;}}
+async function notifyAdmin(subject,text){if(!mailTransporter)return false;try{await mailTransporter.sendMail({from:process.env.MAIL_FROM||process.env.SMTP_USER,to:getAdminContactEmail(),subject,text});return true;}catch(error){console.error("Admin email notification failed:",error.message);return false;}}
 function requestResponse(res,message,requestId,emailSent){return res.status(201).json({message:message+(emailSent?" Admin email notification sent.":" Your request is saved; email notification is not configured or could not be sent."),requestId,emailSent});}
 const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 const clean=v=>String(v||"").trim();
-const currentUser=req=>req.session.admin ? {name:req.session.admin.username,role:"admin"} : req.session.user ? {id:req.session.user.id,name:req.session.user.name,email:req.session.user.email,role:"customer"}:null;
+const currentUser=req=>req.session.admin ? {name:req.session.admin.username,role:"admin"} : req.session.user ? {id:req.session.user.id,name:req.session.user.name,email:req.session.user.email,phone:req.session.user.phone||"",role:"customer"}:null;
 function requireAdmin(req,res,next){if(!req.session.admin)return res.status(401).json({error:"Admin sign-in required."});next();}
 function requireCustomer(req,res,next){if(!req.session.user||req.session.admin)return res.status(401).json({error:"Please sign in with a customer account."});next();}
 
@@ -104,6 +111,13 @@ app.post("/api/admin/login",authLimiter,(req,res)=>{
  const userOk=username===expectedUser,passwordOk=password===expectedPassword;
  if(!userOk||!passwordOk)return res.status(401).json({error:"Username or password is incorrect."});
  req.session.regenerate(err=>{if(err)return res.status(500).json({error:"Could not start admin session."});req.session.admin={username:expectedUser};res.json({user:currentUser(req)});});
+});
+app.get("/api/admin/settings",requireAdmin,(req,res)=>res.json({contactEmail:getAdminContactEmail()}));
+app.put("/api/admin/settings",requireAdmin,(req,res)=>{
+ const email=clean(req.body.contactEmail).toLowerCase();
+ if(!emailOk(email)||email.length>254)return res.status(400).json({error:"Enter a valid contact email address."});
+ db.prepare("INSERT INTO site_settings(setting_key,setting_value) VALUES('admin_contact_email',?) ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value").run(email);
+ res.json({ok:true,contactEmail:email});
 });
 app.get("/api/admin/overview",requireAdmin,(req,res)=>{
  const count=table=>db.prepare("SELECT COUNT(*) AS count FROM "+table).get().count;
@@ -121,12 +135,12 @@ app.patch("/api/admin/requests/:type/:id",requireAdmin,(req,res)=>{
  res.json({ok:true});
 });
 app.post("/api/auth/signup",authLimiter,async(req,res)=>{
- const name=clean(req.body.name),email=clean(req.body.email).toLowerCase(),password=String(req.body.password||"");
- if(name.length<2||name.length>80||!emailOk(email)||password.length<10||password.length>72)return res.status(400).json({error:"Enter a valid name and email. Password must be 10–72 characters."});
+ const name=clean(req.body.name),email=clean(req.body.email).toLowerCase(),phone=clean(req.body.phone),password=String(req.body.password||"");
+ if(name.length<2||name.length>80||!emailOk(email)||phone.length<6||phone.length>30||password.length<10||password.length>72)return res.status(400).json({error:"Enter a valid name, email and phone number. Password must be 10–72 characters."});
  try{
   const hash=await bcrypt.hash(password,12);
-  const result=db.prepare("INSERT INTO users(name,email,password_hash) VALUES(?,?,?)").run(name,email,hash);
-  req.session.user={id:Number(result.lastInsertRowid),name,email};
+  const result=db.prepare("INSERT INTO users(name,email,phone,password_hash) VALUES(?,?,?,?)").run(name,email,phone,hash);
+  req.session.user={id:Number(result.lastInsertRowid),name,email,phone};
   res.status(201).json({user:currentUser(req)});
  }catch(e){if(String(e.code).includes("SQLITE_CONSTRAINT"))return res.status(409).json({error:"An account with this email already exists."});console.error(e);res.status(500).json({error:"Could not create your account."});}
 });
@@ -134,7 +148,7 @@ app.post("/api/auth/login",authLimiter,async(req,res)=>{
  const email=clean(req.body.email).toLowerCase(),password=String(req.body.password||"");
  const user=db.prepare("SELECT * FROM users WHERE email=?").get(email);
  if(!user||!(await bcrypt.compare(password,user.password_hash)))return res.status(401).json({error:"Email or password is incorrect."});
- req.session.regenerate(err=>{if(err)return res.status(500).json({error:"Could not start your session."});req.session.user={id:user.id,name:user.name,email:user.email};res.json({user:currentUser(req)});});
+ req.session.regenerate(err=>{if(err)return res.status(500).json({error:"Could not start your session."});req.session.user={id:user.id,name:user.name,email:user.email,phone:user.phone||""};res.json({user:currentUser(req)});});
 });
 app.post("/api/auth/logout",(req,res)=>req.session.destroy(()=>{res.clearCookie("connect.sid");res.json({ok:true});}));
 app.post("/api/contact",contactLimiter,async(req,res)=>{
