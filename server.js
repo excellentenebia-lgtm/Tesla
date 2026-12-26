@@ -140,9 +140,9 @@ app.post("/api/auth/logout",(req,res)=>req.session.destroy(()=>{res.clearCookie(
 app.post("/api/contact",contactLimiter,async(req,res)=>{
  const name=clean(req.body.name),email=clean(req.body.email),subject=clean(req.body.subject),message=clean(req.body.message);
  if(name.length<2||name.length>80||!emailOk(email)||subject.length<3||subject.length>120||message.length<10||message.length>3000)return res.status(400).json({error:"Please complete all fields with valid details."});
- db.prepare("INSERT INTO contact_messages(name,email,subject,message) VALUES(?,?,?,?)").run(name,email,subject,message);
+ const result=db.prepare("INSERT INTO contact_messages(name,email,subject,message) VALUES(?,?,?,?)").run(name,email,subject,message);
  const emailSent=await notifyAdmin("Website contact: "+subject,"Name: "+name+"\nEmail: "+email+"\n\n"+message);
- res.status(201).json({message:"Your message has been received. Our team will be in touch.",emailSent});
+ requestResponse(res,"Your message has been received. Our team will be in touch.",Number(result.lastInsertRowid),emailSent);
 });
 app.post("/api/investor-requests",investorLimiter,async(req,res)=>{
  const name=clean(req.body.name),email=clean(req.body.email).toLowerCase(),phone=clean(req.body.phone),interest=clean(req.body.interest),message=clean(req.body.message);
