@@ -18,3 +18,27 @@ $$(".choose-plan").forEach(b=>b.addEventListener("click",()=>{if(!signedInUser){
 $("#rideForm").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.currentTarget),payload=Object.fromEntries(f.entries()),status=$("#rideStatus");try{const data=await request("/api/rides",{method:"POST",body:JSON.stringify(payload)});status.textContent=data.message;e.currentTarget.reset();toast("Ride request received.");setTimeout(closeModals,1800)}catch(err){status.textContent=err.message;if(err.message.toLowerCase().includes("sign in")){closeModals();setAuthMode("login");showModal("#authModal")}}});
 $("#contactForm").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.currentTarget),status=$("#contactStatus"),btn=e.currentTarget.querySelector("button");btn.disabled=true;status.textContent="Sending…";try{const data=await request("/api/contact",{method:"POST",body:JSON.stringify(Object.fromEntries(f.entries()))});status.textContent=data.message;e.currentTarget.reset()}catch(err){status.textContent=err.message}finally{btn.disabled=false}});
 (async()=>{try{const data=await request("/api/me");setUser(data.user)}catch{}})();
+
+
+// Investment dashboard demo animations. All names and transactions are fictional.
+(()=>{
+ const feeds=[
+  {id:"withdrawTypeOne",items:["@nova_drive withdrew $25,719 from savings","@alex_r withdrew $8,420 from demo wallet","@mila.works withdrew $12,600 from sample balance","@jordan_k withdrew $4,950 from demo wallet"]},
+  {id:"withdrawTypeTwo",items:["@skylarx withdrew $3,280 from savings","@noah.v withdrew $19,450 from demo wallet","@aria_motion withdrew $6,715 from sample balance","@kai.electric withdrew $2,900 from demo wallet"]}
+ ];
+ const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ feeds.forEach((feed,index)=>{
+  const node=document.getElementById(feed.id);if(!node)return;
+  if(reduced){node.textContent=feed.items[0]+" · DEMO";return;}
+  let item=0,pos=0,deleting=false;
+  const tick=()=>{
+   const value=feed.items[item]+" · DEMO";
+   node.textContent=value.slice(0,pos);
+   if(!deleting&&pos<value.length){pos++;setTimeout(tick,42+Math.random()*34);return;}
+   if(!deleting){deleting=true;setTimeout(tick,2200);return;}
+   if(pos>0){pos--;setTimeout(tick,18);return;}
+   deleting=false;item=(item+1)%feed.items.length;setTimeout(tick,450+index*180);
+  };
+  setTimeout(tick,index*700);
+ });
+})();
