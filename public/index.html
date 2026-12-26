@@ -65,7 +65,42 @@
    <p class="fineprint">Names and dollar amounts are fictional interface examples, not investor balances, profits or verified rankings.</p>
   </article>
  </div>
- <div class="invest-bottom-note"><span>01 / SIMULATED MARKET DATA</span><span>02 / FICTIONAL ACTIVITY FEED</span><span>03 / NO REAL FUNDS OR PAYOUTS</span></div>
+ 
+ <div class="invest-extras-grid">
+  <article class="goal-planner">
+   <div><p class="eyebrow red-text">PLAN AHEAD / TOOL 01</p><h3>Build a savings goal.</h3><p class="tool-intro">Work out a simple monthly savings target. This calculator assumes no investment return, interest, fees or taxes.</p></div>
+   <form id="goalForm" class="goal-form">
+    <label>Target amount ($)<input id="goalTarget" type="number" min="1" max="100000000" step="1" value="10000" required></label>
+    <label>Already saved ($)<input id="goalSaved" type="number" min="0" max="100000000" step="1" value="1500" required></label>
+    <label>Time to goal (months)<input id="goalMonths" type="number" min="1" max="600" step="1" value="18" required></label>
+    <button class="btn red full" type="submit">Calculate monthly target ↗</button>
+   </form>
+   <div class="goal-result" id="goalResult" aria-live="polite"><span>YOUR MONTHLY SAVINGS TARGET</span><strong>$472.23</strong><small>Illustrative calculation · no investment return assumed</small></div>
+  </article>
+  <article class="learning-panel">
+   <p class="eyebrow red-text">INVESTING BASICS / TOOL 02</p><h3>Know what you're looking at.</h3>
+   <div class="learning-items">
+    <div><span>01</span><section><b>Equities</b><p>Shares represent ownership in a company and can rise or fall in value.</p></section></div>
+    <div><span>02</span><section><b>Bonds</b><p>Debt investments carry issuer, interest-rate and inflation risks.</p></section></div>
+    <div><span>03</span><section><b>Funds</b><p>Funds can pool many assets, but diversification does not remove risk.</p></section></div>
+    <div><span>04</span><section><b>Cash & savings</b><p>Accessible balances may suit short-term needs; inflation can reduce purchasing power.</p></section></div>
+   </div>
+  </article>
+ </div>
+ <div class="risk-strip">
+  <div><p class="eyebrow red-text">BEFORE YOU INVEST / 03</p><h3>Make informed decisions.</h3></div>
+  <div class="risk-points"><p><b>Understand the risk.</b> You can lose some or all of the money you invest.</p><p><b>Check the provider.</b> Verify licensing, fees, custody and withdrawal rules independently.</p><p><b>Avoid pressure.</b> Be cautious of guaranteed returns, urgency and requests to pay into personal accounts.</p></div>
+ </div>
+ <section class="invest-faq">
+  <div><p class="eyebrow red-text">QUICK ANSWERS / 04</p><h3>Questions worth asking.</h3></div>
+  <div class="faq-list">
+   <details><summary>Are these prices, users and withdrawals real?</summary><p>No. The dashboard uses fictional sample figures and animations. It is not connected to a market, bank, wallet or payment processor.</p></details>
+   <details><summary>Can investments guarantee a daily profit?</summary><p>No legitimate market investment can guarantee daily gains. Prices can fall as well as rise, and past performance does not predict future results.</p></details>
+   <details><summary>What should I verify before sending money?</summary><p>Check the firm's regulatory status, legal entity, fees, custody arrangements, risk disclosures and withdrawal terms using independent official sources.</p></details>
+   <details><summary>Does this page offer investment accounts?</summary><p>No. This is an independent Tesla-inspired website concept. It does not offer securities, investment accounts, deposits or withdrawals.</p></details>
+  </div>
+ </section>
+<div class="invest-bottom-note"><span>01 / SIMULATED MARKET DATA</span><span>02 / FICTIONAL ACTIVITY FEED</span><span>03 / NO REAL FUNDS OR PAYOUTS</span></div>
 </section>
 <section class="contact section" id="contact"><div class="contact-left"><p class="eyebrow">LET'S TALK / 04</p><h2>Make your<br><em>next move.</em></h2><p>Questions about vehicles, charging or monthly rides? Send our team a message.</p><a class="contact-email" href="mailto:teslacompany@gmail.com">teslacompany@gmail.com ↗</a><div class="contact-mark">T.</div></div><form id="contactForm" class="contact-form"><label>Your name<input name="name" required minlength="2" placeholder="Full name"></label><label>Email address<input name="email" type="email" required placeholder="you@example.com"></label><label>Subject<input name="subject" required minlength="3" placeholder="How can we help?"></label><label>Message<textarea name="message" required minlength="10" rows="4" placeholder="Tell us a little more..."></textarea></label><button class="btn red" type="submit">Send message <b>↗</b></button><p class="form-status" id="contactStatus" role="status"></p></form></section>
 </main><footer><a class="wordmark" href="#home">TESLA<span>®</span></a><span>ACCELERATING THE FUTURE.</span><span>© 2026 TESLA EXPERIENCE — INDEPENDENT DEMO CONCEPT</span><a href="mailto:teslacompany@gmail.com">CONTACT ↗</a></footer>
