@@ -60,6 +60,11 @@ CREATE TABLE IF NOT EXISTS wishlists (
  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE(user_id,vehicle),
  FOREIGN KEY(user_id) REFERENCES users(id)
 );
+CREATE TABLE IF NOT EXISTS notifications (
+ id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, title TEXT NOT NULL,
+ body TEXT NOT NULL, is_read INTEGER NOT NULL DEFAULT 0,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(user_id) REFERENCES users(id)
+);
 `);
 app.disable("x-powered-by");
 app.use(helmet({contentSecurityPolicy:false}));
@@ -99,8 +104,10 @@ app.patch("/api/admin/requests/:type/:id",requireAdmin,(req,res)=>{
  const tables={rides:"ride_requests",orders:"vehicle_orders",testDrives:"test_drive_requests",service:"service_requests"};
  const table=tables[req.params.type],status=clean(req.body.status),id=Number(req.params.id);
  if(!table||!Number.isInteger(id)||id<1||!["pending","confirmed","in_progress","completed","cancelled"].includes(status))return res.status(400).json({error:"Invalid request update."});
- const result=db.prepare("UPDATE "+table+" SET status=? WHERE id=?").run(status,id);
- if(!result.changes)return res.status(404).json({error:"Request not found."});
+ const record=db.prepare("SELECT user_id FROM "+table+" WHERE id=?").get(id);
+ if(!record)return res.status(404).json({error:"Request not found."});
+ db.prepare("UPDATE "+table+" SET status=? WHERE id=?").run(status,id);
+ db.prepare("INSERT INTO notifications(user_id,title,body) VALUES(?,?,?)").run(record.user_id,"Request status updated","Your "+req.params.type+" request #"+id+" is now "+status.replace("_"," ")+".");
  res.json({ok:true});
 });
 app.post("/api/auth/signup",authLimiter,async(req,res)=>{
@@ -130,18 +137,21 @@ app.post("/api/orders",requireCustomer,(req,res)=>{
  const vehicle=clean(req.body.vehicle),phone=clean(req.body.phone),configuration=JSON.stringify(req.body.configuration||{});
  if(!["Model 3","Model Y","Model S","Model X","Cybertruck"].includes(vehicle)||phone.length<6||phone.length>30||configuration.length>3000)return res.status(400).json({error:"Check your vehicle order details."});
  const result=db.prepare("INSERT INTO vehicle_orders(user_id,vehicle,configuration,contact_phone) VALUES(?,?,?,?)").run(req.session.user.id,vehicle,configuration,phone);
+ db.prepare("INSERT INTO notifications(user_id,title,body) VALUES(?,?,?)").run(req.session.user.id,"Vehicle enquiry received","Your "+vehicle+" enquiry has been received. The team will confirm details.");
  res.status(201).json({message:"Your vehicle enquiry has been received. The team must confirm pricing, availability and terms.",requestId:Number(result.lastInsertRowid)});
 });
 app.post("/api/test-drives",requireCustomer,(req,res)=>{
  const vehicle=clean(req.body.vehicle),date=clean(req.body.date),location=clean(req.body.location),phone=clean(req.body.phone);
  if(!["Model 3","Model Y","Model S","Model X","Cybertruck"].includes(vehicle)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||location.length<2||location.length>120||phone.length<6||phone.length>30)return res.status(400).json({error:"Complete all test-drive details."});
  const result=db.prepare("INSERT INTO test_drive_requests(user_id,vehicle,preferred_date,location,phone) VALUES(?,?,?,?,?)").run(req.session.user.id,vehicle,date,location,phone);
+ db.prepare("INSERT INTO notifications(user_id,title,body) VALUES(?,?,?)").run(req.session.user.id,"Test-drive request received","Your preferred test-drive date is "+date+". This is not confirmed until the team contacts you.");
  res.status(201).json({message:"Test-drive request received. It is not confirmed until the team contacts you.",requestId:Number(result.lastInsertRowid)});
 });
 app.post("/api/service",requireCustomer,(req,res)=>{
  const vehicle=clean(req.body.vehicle),type=clean(req.body.serviceType),date=clean(req.body.date),location=clean(req.body.location),notes=clean(req.body.notes);
  if(!["Model 3","Model Y","Model S","Model X","Cybertruck"].includes(vehicle)||!["Maintenance","Repair","Inspection","Other"].includes(type)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||location.length<2||location.length>120||notes.length>1000)return res.status(400).json({error:"Complete all service request details."});
  const result=db.prepare("INSERT INTO service_requests(user_id,vehicle,service_type,preferred_date,location,notes) VALUES(?,?,?,?,?,?)").run(req.session.user.id,vehicle,type,date,location,notes);
+ db.prepare("INSERT INTO notifications(user_id,title,body) VALUES(?,?,?)").run(req.session.user.id,"Service request received","Your "+type.toLowerCase()+" request has been received.");
  res.status(201).json({message:"Service request received. Appointment availability will be confirmed by the team.",requestId:Number(result.lastInsertRowid)});
 });
 app.get("/api/dashboard",requireCustomer,(req,res)=>{
@@ -151,7 +161,14 @@ app.get("/api/dashboard",requireCustomer,(req,res)=>{
  const testDrives=db.prepare("SELECT id,vehicle,preferred_date AS date,location,status FROM test_drive_requests WHERE user_id=? ORDER BY id DESC").all(id);
  const service=db.prepare("SELECT id,vehicle,service_type AS serviceType,preferred_date AS date,location,status FROM service_requests WHERE user_id=? ORDER BY id DESC").all(id);
  const wishlist=db.prepare("SELECT vehicle FROM wishlists WHERE user_id=? ORDER BY id DESC").all(id).map(x=>x.vehicle);
- res.json({rides,orders,testDrives,service,wishlist,referralCode:"EXSK-"+String(id).padStart(6,"0")});
+ const notifications=db.prepare("SELECT id,title,body,is_read AS isRead,created_at AS createdAt FROM notifications WHERE user_id=? ORDER BY id DESC LIMIT 30").all(id);
+ res.json({rides,orders,testDrives,service,wishlist,notifications,referralCode:"EXSK-"+String(id).padStart(6,"0")});
+});
+app.post("/api/notifications/read",requireCustomer,(req,res)=>{
+ const id=Number(req.body.id);
+ if(!Number.isInteger(id)||id<1)return res.status(400).json({error:"Invalid notification."});
+ db.prepare("UPDATE notifications SET is_read=1 WHERE id=? AND user_id=?").run(id,req.session.user.id);
+ res.json({ok:true});
 });
 app.post("/api/wishlist",requireCustomer,(req,res)=>{
  const vehicle=clean(req.body.vehicle);
