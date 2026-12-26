@@ -171,7 +171,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 /* Additional investor education and planning tools */
 .invest-extras-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
 .goal-planner,.learning-panel{padding:25px;background:#111419;border:1px solid #ffffff16;min-width:0}
-.goal-planner h3,.learning-panel h3,.risk-strip h3,.invest-faq h3{font:500 25px var(--display);margin:8px 0}
+.goal-planner h3,.learning-panel h3,.invest-faq h3{font:500 25px var(--display);margin:8px 0}
 .tool-intro{max-width:480px;color:#9297a1;font-size:10px;line-height:1.7;margin-bottom:20px}
 .goal-form{display:grid;grid-template-columns:1fr 1fr;gap:13px}
 .goal-form label{display:grid;gap:7px;font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:#aeb2ba}
@@ -188,10 +188,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .learning-items>div>span{font:600 10px var(--display);color:#e82127}
 .learning-items b{font-size:10px}
 .learning-items p{font-size:9px;line-height:1.6;color:#9297a1;margin:5px 0 0}
-.risk-strip{display:grid;grid-template-columns:.7fr 1.3fr;gap:25px;padding:25px;margin-top:14px;border:1px solid #ffffff16;background:#111419}
-.risk-points{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
-.risk-points p{font-size:9px;line-height:1.75;color:#9297a1;margin:0}
-.risk-points b{display:block;color:#f0f0f0;margin-bottom:5px}
 .invest-faq{display:grid;grid-template-columns:.7fr 1.3fr;gap:25px;margin-top:40px}
 .faq-list details{border-bottom:1px solid #ffffff1c;padding:15px 0}
 .faq-list summary{cursor:pointer;font-size:11px;line-height:1.5;list-style:none;padding-right:25px;position:relative}
@@ -199,5 +195,5 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .faq-list summary:after{content:'+';position:absolute;right:3px;color:#e82127;font-size:17px;top:-4px}
 .faq-list details[open] summary:after{content:'−'}
 .faq-list details p{color:#9297a1;font-size:10px;line-height:1.8;margin:12px 25px 0 0}
-@media(max-width:960px){.invest-extras-grid{grid-template-columns:1fr}.risk-strip,.invest-faq{grid-template-columns:1fr}.risk-points{grid-template-columns:1fr 1fr}}
-@media(max-width:680px){.goal-planner,.learning-panel{padding:19px}.goal-form{grid-template-columns:1fr}.goal-form label:nth-child(3),.goal-form .btn{grid-column:auto}.risk-strip{padding:19px}.risk-points{grid-template-columns:1fr}.invest-faq{gap:12px}.invest-faq h3{font-size:22px}}
+@media(max-width:960px){.invest-extras-grid{grid-template-columns:1fr}.invest-faq{grid-template-columns:1fr}}
+@media(max-width:680px){.goal-planner,.learning-panel{padding:19px}.goal-form{grid-template-columns:1fr}.goal-form label:nth-child(3),.goal-form .btn{grid-column:auto}.invest-faq{gap:12px}.invest-faq h3{font-size:22px}}
