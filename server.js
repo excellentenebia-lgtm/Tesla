@@ -38,6 +38,28 @@ CREATE TABLE IF NOT EXISTS ride_requests (
  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
  FOREIGN KEY(user_id) REFERENCES users(id)
 );
+CREATE TABLE IF NOT EXISTS vehicle_orders (
+ id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, vehicle TEXT NOT NULL,
+ configuration TEXT NOT NULL DEFAULT '{}', contact_phone TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'received',
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(user_id) REFERENCES users(id)
+);
+CREATE TABLE IF NOT EXISTS test_drive_requests (
+ id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, vehicle TEXT NOT NULL,
+ preferred_date TEXT NOT NULL, location TEXT NOT NULL, phone TEXT NOT NULL,
+ status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(user_id) REFERENCES users(id)
+);
+CREATE TABLE IF NOT EXISTS service_requests (
+ id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, vehicle TEXT NOT NULL,
+ service_type TEXT NOT NULL, preferred_date TEXT NOT NULL, location TEXT NOT NULL,
+ notes TEXT DEFAULT '', status TEXT NOT NULL DEFAULT 'pending',
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(user_id) REFERENCES users(id)
+);
+CREATE TABLE IF NOT EXISTS wishlists (
+ id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, vehicle TEXT NOT NULL,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE(user_id,vehicle),
+ FOREIGN KEY(user_id) REFERENCES users(id)
+);
 `);
 app.disable("x-powered-by");
 app.use(helmet({contentSecurityPolicy:false}));
@@ -53,10 +75,34 @@ const authLimiter=rateLimit({windowMs:15*60*1000,limit:12,standardHeaders:true,l
 const contactLimiter=rateLimit({windowMs:60*60*1000,limit:8,standardHeaders:true,legacyHeaders:false});
 const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 const clean=v=>String(v||"").trim();
-const currentUser=req=>req.session.user ? {id:req.session.user.id,name:req.session.user.name,email:req.session.user.email}:null;
+const currentUser=req=>req.session.admin ? {name:req.session.admin.username,role:"admin"} : req.session.user ? {id:req.session.user.id,name:req.session.user.name,email:req.session.user.email,role:"customer"}:null;
+function requireAdmin(req,res,next){if(!req.session.admin)return res.status(401).json({error:"Admin sign-in required."});next();}
+function requireCustomer(req,res,next){if(!req.session.user||req.session.admin)return res.status(401).json({error:"Please sign in with a customer account."});next();}
+
 function requireAuth(req,res,next){if(!req.session.user)return res.status(401).json({error:"Please sign in to continue."});next();}
 app.get("/api/health",(req,res)=>res.json({ok:true,service:"Tesla Experience API"}));
 app.get("/api/me",(req,res)=>res.json({user:currentUser(req)}));
+app.post("/api/admin/login",authLimiter,(req,res)=>{
+ const username=clean(req.body.username),password=String(req.body.password||"");
+ const expectedUser=process.env.ADMIN_USERNAME,expectedPassword=process.env.ADMIN_PASSWORD;
+ if(!expectedUser||!expectedPassword)return res.status(503).json({error:"Admin access has not been configured by the site operator."});
+ const userOk=username===expectedUser,passwordOk=password===expectedPassword;
+ if(!userOk||!passwordOk)return res.status(401).json({error:"Username or password is incorrect."});
+ req.session.regenerate(err=>{if(err)return res.status(500).json({error:"Could not start admin session."});req.session.admin={username:expectedUser};res.json({user:currentUser(req)});});
+});
+app.get("/api/admin/overview",requireAdmin,(req,res)=>{
+ const count=table=>db.prepare("SELECT COUNT(*) AS count FROM "+table).get().count;
+ const recent=(table,columns)=>db.prepare("SELECT "+columns+" FROM "+table+" ORDER BY id DESC LIMIT 20").all();
+ res.json({stats:{customers:count("users"),messages:count("contact_messages"),rides:count("ride_requests"),orders:count("vehicle_orders"),testDrives:count("test_drive_requests"),service:count("service_requests")},messages:recent("contact_messages","id,name,email,subject,message,created_at AS createdAt"),rides:recent("ride_requests","id,user_id,plan,vehicle,start_date AS date,status,created_at AS createdAt"),orders:recent("vehicle_orders","id,user_id,vehicle,configuration,contact_phone AS phone,status,created_at AS createdAt"),testDrives:recent("test_drive_requests","id,user_id,vehicle,preferred_date AS date,location,phone,status,created_at AS createdAt"),service:recent("service_requests","id,user_id,vehicle,service_type AS serviceType,preferred_date AS date,location,status,created_at AS createdAt")});
+});
+app.patch("/api/admin/requests/:type/:id",requireAdmin,(req,res)=>{
+ const tables={rides:"ride_requests",orders:"vehicle_orders",testDrives:"test_drive_requests",service:"service_requests"};
+ const table=tables[req.params.type],status=clean(req.body.status),id=Number(req.params.id);
+ if(!table||!Number.isInteger(id)||id<1||!["pending","confirmed","in_progress","completed","cancelled"].includes(status))return res.status(400).json({error:"Invalid request update."});
+ const result=db.prepare("UPDATE "+table+" SET status=? WHERE id=?").run(status,id);
+ if(!result.changes)return res.status(404).json({error:"Request not found."});
+ res.json({ok:true});
+});
 app.post("/api/auth/signup",authLimiter,async(req,res)=>{
  const name=clean(req.body.name),email=clean(req.body.email).toLowerCase(),password=String(req.body.password||"");
  if(name.length<2||name.length>80||!emailOk(email)||password.length<10||password.length>72)return res.status(400).json({error:"Enter a valid name and email. Password must be 10–72 characters."});
@@ -79,6 +125,44 @@ app.post("/api/contact",contactLimiter,(req,res)=>{
  if(name.length<2||name.length>80||!emailOk(email)||subject.length<3||subject.length>120||message.length<10||message.length>3000)return res.status(400).json({error:"Please complete all fields with valid details."});
  db.prepare("INSERT INTO contact_messages(name,email,subject,message) VALUES(?,?,?,?)").run(name,email,subject,message);
  res.status(201).json({message:"Your message has been received. Our team will be in touch."});
+});
+app.post("/api/orders",requireCustomer,(req,res)=>{
+ const vehicle=clean(req.body.vehicle),phone=clean(req.body.phone),configuration=JSON.stringify(req.body.configuration||{});
+ if(!["Model 3","Model Y","Model S","Model X","Cybertruck"].includes(vehicle)||phone.length<6||phone.length>30||configuration.length>3000)return res.status(400).json({error:"Check your vehicle order details."});
+ const result=db.prepare("INSERT INTO vehicle_orders(user_id,vehicle,configuration,contact_phone) VALUES(?,?,?,?)").run(req.session.user.id,vehicle,configuration,phone);
+ res.status(201).json({message:"Your vehicle enquiry has been received. The team must confirm pricing, availability and terms.",requestId:Number(result.lastInsertRowid)});
+});
+app.post("/api/test-drives",requireCustomer,(req,res)=>{
+ const vehicle=clean(req.body.vehicle),date=clean(req.body.date),location=clean(req.body.location),phone=clean(req.body.phone);
+ if(!["Model 3","Model Y","Model S","Model X","Cybertruck"].includes(vehicle)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||location.length<2||location.length>120||phone.length<6||phone.length>30)return res.status(400).json({error:"Complete all test-drive details."});
+ const result=db.prepare("INSERT INTO test_drive_requests(user_id,vehicle,preferred_date,location,phone) VALUES(?,?,?,?,?)").run(req.session.user.id,vehicle,date,location,phone);
+ res.status(201).json({message:"Test-drive request received. It is not confirmed until the team contacts you.",requestId:Number(result.lastInsertRowid)});
+});
+app.post("/api/service",requireCustomer,(req,res)=>{
+ const vehicle=clean(req.body.vehicle),type=clean(req.body.serviceType),date=clean(req.body.date),location=clean(req.body.location),notes=clean(req.body.notes);
+ if(!["Model 3","Model Y","Model S","Model X","Cybertruck"].includes(vehicle)||!["Maintenance","Repair","Inspection","Other"].includes(type)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||location.length<2||location.length>120||notes.length>1000)return res.status(400).json({error:"Complete all service request details."});
+ const result=db.prepare("INSERT INTO service_requests(user_id,vehicle,service_type,preferred_date,location,notes) VALUES(?,?,?,?,?,?)").run(req.session.user.id,vehicle,type,date,location,notes);
+ res.status(201).json({message:"Service request received. Appointment availability will be confirmed by the team.",requestId:Number(result.lastInsertRowid)});
+});
+app.get("/api/dashboard",requireCustomer,(req,res)=>{
+ const id=req.session.user.id;
+ const rides=db.prepare("SELECT id,plan,vehicle,start_date AS date,status,created_at AS createdAt FROM ride_requests WHERE user_id=? ORDER BY id DESC").all(id);
+ const orders=db.prepare("SELECT id,vehicle,configuration,status,created_at AS createdAt FROM vehicle_orders WHERE user_id=? ORDER BY id DESC").all(id);
+ const testDrives=db.prepare("SELECT id,vehicle,preferred_date AS date,location,status FROM test_drive_requests WHERE user_id=? ORDER BY id DESC").all(id);
+ const service=db.prepare("SELECT id,vehicle,service_type AS serviceType,preferred_date AS date,location,status FROM service_requests WHERE user_id=? ORDER BY id DESC").all(id);
+ const wishlist=db.prepare("SELECT vehicle FROM wishlists WHERE user_id=? ORDER BY id DESC").all(id).map(x=>x.vehicle);
+ res.json({rides,orders,testDrives,service,wishlist,referralCode:"EXSK-"+String(id).padStart(6,"0")});
+});
+app.post("/api/wishlist",requireCustomer,(req,res)=>{
+ const vehicle=clean(req.body.vehicle);
+ if(!["Model 3","Model Y","Model S","Model X","Cybertruck"].includes(vehicle))return res.status(400).json({error:"Choose a valid vehicle."});
+ db.prepare("INSERT OR IGNORE INTO wishlists(user_id,vehicle) VALUES(?,?)").run(req.session.user.id,vehicle);
+ res.json({ok:true});
+});
+app.delete("/api/wishlist/:vehicle",requireCustomer,(req,res)=>{
+ const vehicle=clean(req.params.vehicle);
+ db.prepare("DELETE FROM wishlists WHERE user_id=? AND vehicle=?").run(req.session.user.id,vehicle);
+ res.json({ok:true});
 });
 app.post("/api/rides",requireAuth,(req,res)=>{
  const plan=clean(req.body.plan),vehicle=clean(req.body.vehicle),start=clean(req.body.startDate),notes=clean(req.body.notes);
