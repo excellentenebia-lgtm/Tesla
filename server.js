@@ -114,7 +114,7 @@ app.patch("/api/admin/requests/:type/:id",requireAdmin,(req,res)=>{
  const tables={rides:"ride_requests",orders:"vehicle_orders",testDrives:"test_drive_requests",service:"service_requests",investors:"investor_requests"};
  const table=tables[req.params.type],status=clean(req.body.status),id=Number(req.params.id);
  if(!table||!Number.isInteger(id)||id<1||!["pending","confirmed","in_progress","completed","cancelled"].includes(status))return res.status(400).json({error:"Invalid request update."});
- const record=db.prepare("SELECT user_id FROM "+table+" WHERE id=?").get(id);
+ const record=table==="investor_requests"?{user_id:null}:db.prepare("SELECT user_id FROM "+table+" WHERE id=?").get(id);
  if(!record)return res.status(404).json({error:"Request not found."});
  db.prepare("UPDATE "+table+" SET status=? WHERE id=?").run(status,id);
  if(record.user_id)db.prepare("INSERT INTO notifications(user_id,title,body) VALUES(?,?,?)").run(record.user_id,"Request status updated","Your "+req.params.type+" request #"+id+" is now "+status.replace("_"," ")+".");
