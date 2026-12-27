@@ -1,8 +1,8 @@
 {
-  "name": "tesla-experience",
+  "name": "edix-limited",
   "version": "1.0.0",
   "private": true,
-  "description": "Tesla-inspired electric mobility showcase and subscription portal",
+  "description": "Edix Limited corporate website and private enquiry dashboard",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -19,7 +19,6 @@
     "express": "^4.21.2",
     "express-rate-limit": "^7.5.0",
     "express-session": "^1.18.1",
-    "helmet": "^8.0.0",
-    "nodemailer": "^6.10.1"
+    "helmet": "^8.0.0"
   }
 }
