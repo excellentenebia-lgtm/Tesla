@@ -8,7 +8,6 @@ const SQLiteStore = require("connect-sqlite3")(session);
 const Database = require("better-sqlite3");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
-const nodemailer = require("nodemailer");
 
 const app = express();
 if (process.env.NODE_ENV === "production" && !process.env.SESSION_SECRET) throw new Error("SESSION_SECRET must be set in production.");
@@ -78,9 +77,6 @@ const messageColumns=db.prepare("PRAGMA table_info(contact_messages)").all().map
 if(!messageColumns.includes("phone"))db.exec("ALTER TABLE contact_messages ADD COLUMN phone TEXT NOT NULL DEFAULT ''");
 const userColumns=db.prepare("PRAGMA table_info(users)").all().map(column=>column.name);
 if(!userColumns.includes("phone"))db.exec("ALTER TABLE users ADD COLUMN phone TEXT NOT NULL DEFAULT ''");
-const initialContactEmail=process.env.ADMIN_CONTACT_EMAIL||"teslacompany@gmail.com";
-db.prepare("INSERT OR IGNORE INTO site_settings(setting_key,setting_value) VALUES('admin_contact_email',?)").run(initialContactEmail);
-function getAdminContactEmail(){return db.prepare("SELECT setting_value FROM site_settings WHERE setting_key='admin_contact_email'").get()?.setting_value||initialContactEmail;}
 app.disable("x-powered-by");
 app.use(helmet({contentSecurityPolicy:false}));
 app.use(express.json({limit:"20kb"}));
@@ -112,13 +108,6 @@ app.post("/api/admin/login",authLimiter,(req,res)=>{
  const userOk=username===expectedUser,passwordOk=password===expectedPassword;
  if(!userOk||!passwordOk)return res.status(401).json({error:"Username or password is incorrect."});
  req.session.regenerate(err=>{if(err)return res.status(500).json({error:"Could not start admin session."});req.session.admin={username:expectedUser};res.json({user:currentUser(req)});});
-});
-app.get("/api/admin/settings",requireAdmin,(req,res)=>res.json({contactEmail:getAdminContactEmail()}));
-app.put("/api/admin/settings",requireAdmin,(req,res)=>{
- const email=clean(req.body.contactEmail).toLowerCase();
- if(!emailOk(email)||email.length>254)return res.status(400).json({error:"Enter a valid contact email address."});
- db.prepare("INSERT INTO site_settings(setting_key,setting_value) VALUES('admin_contact_email',?) ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value").run(email);
- res.json({ok:true,contactEmail:email});
 });
 app.get("/api/admin/overview",requireAdmin,(req,res)=>{
  const count=table=>db.prepare("SELECT COUNT(*) AS count FROM "+table).get().count;
