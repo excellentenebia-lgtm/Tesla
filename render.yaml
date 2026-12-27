@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: tesla-experience
+    name: edix-limited
     runtime: node
     plan: starter
     region: singapore
@@ -8,7 +8,7 @@ services:
     startCommand: npm start
     healthCheckPath: /api/health
     disk:
-      name: tesla-data
+      name: edix-data
       mountPath: /var/data
       sizeGB: 1
     envVars:
@@ -17,24 +17,10 @@ services:
       - key: SESSION_SECRET
         generateValue: true
       - key: DB_PATH
-        value: /var/data/tesla.db
+        value: /var/data/edix.db
       - key: SESSION_DIR
         value: /var/data
       - key: ADMIN_USERNAME
         value: Exskcom
       - key: ADMIN_PASSWORD
-        sync: false
-      - key: ADMIN_CONTACT_EMAIL
-        value: teslacompany@gmail.com
-      - key: SMTP_HOST
-        sync: false
-      - key: SMTP_PORT
-        value: "587"
-      - key: SMTP_SECURE
-        value: "false"
-      - key: SMTP_USER
-        sync: false
-      - key: SMTP_PASS
-        sync: false
-      - key: MAIL_FROM
         sync: false
