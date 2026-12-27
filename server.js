@@ -16,7 +16,7 @@ if (process.env.NODE_ENV === "production") app.set("trust proxy", 1);
 const PORT = process.env.PORT || 3000;
 const dataDir = process.env.SESSION_DIR || path.join(__dirname, "data");
 fs.mkdirSync(dataDir, { recursive: true });
-const db = new Database(process.env.DB_PATH || path.join(dataDir, "tesla.db"));
+const db = new Database(process.env.DB_PATH || path.join(dataDir, "edix.db"));
 db.pragma("journal_mode = WAL");
 db.exec(`
 CREATE TABLE IF NOT EXISTS users (
@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE TABLE IF NOT EXISTS contact_messages (
  id INTEGER PRIMARY KEY AUTOINCREMENT,
  name TEXT NOT NULL, email TEXT NOT NULL, subject TEXT NOT NULL,
- message TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+ message TEXT NOT NULL, phone TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS ride_requests (
  id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -102,7 +102,7 @@ function requireAdmin(req,res,next){if(!req.session.admin)return res.status(401)
 function requireCustomer(req,res,next){if(!req.session.user||req.session.admin)return res.status(401).json({error:"Please sign in with a customer account."});next();}
 
 function requireAuth(req,res,next){if(!req.session.user)return res.status(401).json({error:"Please sign in to continue."});next();}
-app.get("/api/health",(req,res)=>res.json({ok:true,service:"Tesla Experience API"}));
+app.get("/api/health",(req,res)=>res.json({ok:true,service:"Edix Limited API"}));
 app.get("/api/me",(req,res)=>res.json({user:currentUser(req)}));
 app.post("/api/admin/login",authLimiter,(req,res)=>{
  const username=clean(req.body.username),password=String(req.body.password||"");
@@ -229,4 +229,4 @@ app.get("/api/rides",requireAuth,(req,res)=>{
 });
 app.use(express.static(path.join(__dirname,"public")));
 app.get("*",(req,res)=>res.sendFile(path.join(__dirname,"public","index.html")));
-app.listen(PORT,()=>console.log("Tesla Experience running on port "+PORT));
+app.listen(PORT,()=>console.log("Edix Limited running on port "+PORT));
