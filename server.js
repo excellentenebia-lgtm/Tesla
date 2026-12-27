@@ -74,6 +74,8 @@ CREATE TABLE IF NOT EXISTS notifications (
 );
 CREATE TABLE IF NOT EXISTS site_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL);
 `);
+const messageColumns=db.prepare("PRAGMA table_info(contact_messages)").all().map(column=>column.name);
+if(!messageColumns.includes("phone"))db.exec("ALTER TABLE contact_messages ADD COLUMN phone TEXT NOT NULL DEFAULT ''");
 const userColumns=db.prepare("PRAGMA table_info(users)").all().map(column=>column.name);
 if(!userColumns.includes("phone"))db.exec("ALTER TABLE users ADD COLUMN phone TEXT NOT NULL DEFAULT ''");
 const initialContactEmail=process.env.ADMIN_CONTACT_EMAIL||"teslacompany@gmail.com";
@@ -151,12 +153,11 @@ app.post("/api/auth/login",authLimiter,async(req,res)=>{
  req.session.regenerate(err=>{if(err)return res.status(500).json({error:"Could not start your session."});req.session.user={id:user.id,name:user.name,email:user.email,phone:user.phone||""};res.json({user:currentUser(req)});});
 });
 app.post("/api/auth/logout",(req,res)=>req.session.destroy(()=>{res.clearCookie("connect.sid");res.json({ok:true});}));
-app.post("/api/contact",contactLimiter,async(req,res)=>{
- const name=clean(req.body.name),email=clean(req.body.email),subject=clean(req.body.subject),message=clean(req.body.message);
- if(name.length<2||name.length>80||!emailOk(email)||subject.length<3||subject.length>120||message.length<10||message.length>3000)return res.status(400).json({error:"Please complete all fields with valid details."});
- const result=db.prepare("INSERT INTO contact_messages(name,email,subject,message) VALUES(?,?,?,?)").run(name,email,subject,message);
- const emailSent=await notifyAdmin("Website contact: "+subject,"Name: "+name+"\nEmail: "+email+"\n\n"+message);
- requestResponse(res,"Your message has been received. Our team will be in touch.",Number(result.lastInsertRowid),emailSent);
+app.post("/api/contact",contactLimiter,(req,res)=>{
+ const name=clean(req.body.name),phone=clean(req.body.phone),subject=clean(req.body.subject),message=clean(req.body.message);
+ if(name.length<2||name.length>80||phone.length<6||phone.length>30||subject.length<3||subject.length>120||message.length<10||message.length>3000)return res.status(400).json({error:"Please complete all fields with valid details."});
+ const result=db.prepare("INSERT INTO contact_messages(name,email,subject,message,phone) VALUES(?,?,?,?,?)").run(name,"",subject,message,phone);
+ requestResponse(res,"Your message has been received.",Number(result.lastInsertRowid));
 });
 app.post("/api/investor-requests",investorLimiter,async(req,res)=>{
  const name=clean(req.body.name),email=clean(req.body.email).toLowerCase(),phone=clean(req.body.phone),interest=clean(req.body.interest),message=clean(req.body.message);
